@@ -4,8 +4,7 @@ A small, dependency-free way to make short animated explainer videos in a
 browser, review them like a video, and render them to MP4.
 
 `demo/index.html` is a working demo with invented content and a fictional
-brand name. Open it in any browser. `demo/demo-1080p.mp4` is the same demo
-rendered with `video/render.mjs` (34 seconds, 1080p, no audio).
+brand name. Open it in any browser.
 
 ![Demo player](screenshots/demo-player.jpg)
 
