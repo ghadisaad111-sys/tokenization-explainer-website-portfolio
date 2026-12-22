@@ -121,13 +121,11 @@ before my work and are described here only for context.
 ```
 video/
   src.html      the demo video's source: scenes, styles and timeline
-  build.py      inlines icons into one self-contained HTML file (demo/index.html)
+  build.py      inlines icons into one self-contained HTML file (video/preview.html)
   render.mjs    headless Chromium + ffmpeg renderer (1080p or 4K MP4)
 website/
   design-pass.css          cleaned copy of the site-wide CSS
   editor-only-preview.css  the pattern for previewing CSS in the editor only
-demo/
-  index.html      the built demo player with dummy content
 docs/
   video-engine.md          how the player and the renderer work
   website.md               design pass, draft pages, form labels, offer preview
@@ -137,20 +135,19 @@ docs/
 
 ## Running the Demo
 
-Live demo (GitHub Pages, dummy content only):
-https://ghadisaad111-sys.github.io/tokenization-explainer-website-portfolio/demo/
+Build the demo player, then open `video/preview.html` in a browser:
 
-Or open `demo/index.html` in a browser (or serve the folder with any static
-server, for example `python3 -m http.server` inside `demo/`).
+```bash
+python3 video/build.py
+```
 
 - The demo is a 34-second video, "Brief to Video", with a fictional brand
   name ("DemoBrand"), invented text and placeholder contact details. It uses
   the same player, styles and colours as the real series.
 - Click the video or press Space to play or pause, R to restart, and the
   arrow keys to skip 5 seconds. The buttons under the bar jump to each scene.
-- To rebuild after editing `video/src.html`: `python3 video/build.py`.
 - To render an MP4: `npm i puppeteer-core`, then
-  `CHROME=/path/to/chrome node video/render.mjs demo/index.html` (add
+  `CHROME=/path/to/chrome node video/render.mjs video/preview.html` (add
   `--scale 2` for 4K).
 
 ## Screenshots
