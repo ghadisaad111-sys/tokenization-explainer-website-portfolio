@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explainer video engine: demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#05040f;--ink:#f4f2ff;--muted:#a9a6c9;--mag:#ff2bd6;--pur:#8b3dff;--blu:#2f5bff;--grad:linear-gradient(100deg,#ff2bd6 0%,#a13bff 48%,#2f5bff 100%)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:0 auto;padding:24px 16px 40px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 20px;margin-bottom:14px}
+h1{font:700 clamp(22px,3vw,30px)/1.1 Outfit,sans-serif;margin:0}
+header p{margin:0;color:var(--muted);font-size:14px}
+
+/* player */
+#player{background:#000;border-radius:16px;overflow:hidden;box-shadow:0 20px 60px rgba(80,40,200,.25)}
+#player:fullscreen{border-radius:0;display:flex;flex-direction:column;justify-content:center}
+#frame{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;background:#07061a;cursor:pointer}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;font-family:Outfit,sans-serif;color:#fff;background:radial-gradient(120% 90% at 50% 40%,#100c2e 0%,#07061a 60%,#040312 100%)}
+#stage>*,.scene>*,.card>*{position:absolute}
+#shapes *{transform-box:fill-box;transform-origin:center}
+#big{position:absolute;inset:0;margin:auto;width:110px;height:110px;border-radius:50%;border:0;background:rgba(255,255,255,.12);backdrop-filter:blur(6px);display:grid;place-items:center;cursor:pointer;transition:opacity .25s}
+#big svg{width:44px;height:44px;margin-left:6px}
+#big.hide{opacity:0;pointer-events:none}
+.bar{display:flex;align-items:center;gap:6px;padding:8px 12px;background:#0c0a1f;flex-wrap:wrap}
+.bar button{width:44px;height:44px;border:0;border-radius:10px;background:transparent;color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.bar button:hover{background:rgba(255,255,255,.08)}
+.bar button:focus-visible,#scrub:focus-visible,.chips button:focus-visible{outline:2px solid var(--mag);outline-offset:2px}
+.bar svg{width:22px;height:22px}
+#time{font:500 14px/1 Inter,sans-serif;color:var(--muted);font-variant-numeric:tabular-nums;min-width:92px;text-align:center}
+.track{flex:1 1 220px;position:relative;height:44px;display:flex;align-items:center}
+#scrub{width:100%;appearance:none;-webkit-appearance:none;height:6px;border-radius:6px;background:linear-gradient(90deg,#ff2bd6,#8b3dff var(--p,0%),#2a2748 var(--p,0%));cursor:pointer;margin:0}
+#scrub::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#fff;border:0}
+#scrub::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:0}
+.marks{position:absolute;left:0;right:0;top:50%;height:0;pointer-events:none}
+.marks i{position:absolute;top:-6px;width:2px;height:12px;background:#05040f;border-radius:1px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:12px;background:#0c0a1f;border-top:1px solid #1d1a38}
+.chips button{font:500 14px/1 Inter,sans-serif;color:var(--muted);background:#15122e;border:1px solid #262248;border-radius:999px;padding:0 14px;height:36px;cursor:pointer}
+.chips button.on{color:#fff;border-color:transparent;background:linear-gradient(#15122e,#15122e) padding-box,var(--grad) border-box;border:1px solid transparent}
+.notes{margin-top:18px;color:var(--muted);font-size:14px;max-width:70ch}
+.notes b{color:var(--ink);font-weight:600}
+
+/* stage content */
+.gt{background:linear-gradient(100deg,#ff5ee6 0%,#b45cff 48%,#5a7dff 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.orb{border-radius:50%;opacity:.5}
+.scene{inset:0}
+.ttl{font-weight:800;letter-spacing:-.02em;line-height:1}
+.sub{font-family:Inter,sans-serif;font-weight:400;color:#c9c5ea}
+.ic{width:84px;height:84px;border-radius:24px;display:grid;place-items:center;background:linear-gradient(#141033,#141033) padding-box,var(--grad) border-box;border:2px solid transparent}
+.ic svg{width:44px;height:44px}
+.pt{display:flex;align-items:center;gap:28px;font:500 42px/1.15 Outfit,sans-serif;color:#f1eeff;white-space:nowrap}
+.card{border-radius:36px;background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1.5px solid rgba(255,255,255,.12)}
+.pill{display:flex;align-items:center;gap:18px;height:84px;padding:0 34px 0 26px;border-radius:999px;background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.14);font:500 34px/1 Inter,sans-serif;color:#fff;white-space:nowrap}
+.pill.ph{border-style:dashed;border-color:rgba(255,255,255,.35);color:#cfcaf2}
+.pill svg{width:38px;height:38px;flex:none}
+body.render main{max-width:none;padding:0}body.render header,body.render .bar,body.render .chips,body.render .notes,body.render #big{display:none}body.render #player{border-radius:0;box-shadow:none}body.render #frame{width:1920px}
+@media (prefers-reduced-motion:reduce){#big{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Explainer video engine: demo</h1>
+  <p>Demo content with a fictional brand. On-screen text only, 34 seconds, 16:9.</p>
+</header>
+
+<div id="player">
+  <div id="frame" aria-label="Animated video preview">
+    <div id="stage">
+      <svg width="0" height="0" style="position:absolute">
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff2bd6"/><stop offset=".5" stop-color="#a13bff"/><stop offset="1" stop-color="#2f5bff"/></linearGradient>
+          <linearGradient id="gh" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff2bd6"/><stop offset=".5" stop-color="#a13bff"/><stop offset="1" stop-color="#2f5bff"/></linearGradient>
+          <linearGradient id="gm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff2bd6"/><stop offset="1" stop-color="#9b3cff"/></linearGradient>
+          <linearGradient id="gb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b3dff"/><stop offset="1" stop-color="#2f5bff"/></linearGradient>
+        </defs>
+      </svg>
+
+      <!-- background -->
+      <div id="orbA" class="orb" style="width:1300px;height:1300px;left:-620px;top:-600px;background:radial-gradient(circle,rgba(208,31,208,.9) 0%,rgba(208,31,208,.45) 30%,rgba(208,31,208,0) 68%)"></div>
+      <div id="orbB" class="orb" style="width:1400px;height:1400px;left:1130px;top:270px;background:radial-gradient(circle,rgba(42,73,240,.95) 0%,rgba(42,73,240,.45) 30%,rgba(42,73,240,0) 68%)"></div>
+      <svg id="grid" width="1920" height="1080" style="left:0;top:0;opacity:.35"></svg>
+      <svg id="shapes" width="1920" height="1080" style="left:0;top:0"></svg>
+
+      <!-- Scene 1: intro -->
+      <div id="s1" class="scene">
+        <svg id="ring" viewBox="0 0 620 620" style="width:620px;height:620px;left:650px;top:150px;opacity:.28"><circle cx="310" cy="310" r="280" fill="none" stroke="url(#g)" stroke-width="26" stroke-dasharray="60 30"/><circle cx="310" cy="310" r="200" fill="none" stroke="url(#g)" stroke-width="8"/></svg>
+        <div style="left:0;right:0;top:330px;height:230px;display:flex;justify-content:center;align-items:baseline;gap:44px">
+          <span id="t1a" class="ttl gt" style="font-size:200px;display:inline-block">BRIEF</span>
+          <span id="t1b" class="ttl" style="font-size:110px;font-weight:600;color:#fff;display:inline-block">to</span>
+          <span id="t1c" class="ttl gt" style="font-size:200px;display:inline-block">VIDEO</span>
+        </div>
+        <div id="u1" style="left:760px;top:610px;width:400px;height:6px;border-radius:6px;background:var(--grad)"></div>
+        <div id="st1" class="sub" style="left:0;right:0;top:668px;text-align:center;font-size:50px">How a written brief becomes an animated explainer</div>
+      </div>
+
+      <!-- Scene 2: build -->
+      <div id="s2" class="scene">
+        <div id="h2" class="ttl" style="left:150px;top:200px;font-size:88px;white-space:nowrap"><span class="gt" style="position:static">Build</span> — scenes as code</div>
+        <div id="l2" style="left:150px;top:330px;width:200px;height:6px;border-radius:6px;background:var(--grad)"></div>
+        <div id="p2a" class="pt" style="left:150px;top:430px"><span class="ic">__I_GEAR__</span>Each scene is plain HTML and SVG</div>
+        <div id="p2b" class="pt" style="left:150px;top:570px"><span class="ic">__I_CAL__</span>One timeline drives every element</div>
+        <div id="p2c" class="pt" style="left:150px;top:710px"><span class="ic">__I_TARGET__</span>Text stays word for word from the brief</div>
+        <!-- visual -->
+        <div id="v2" class="card" style="left:1240px;top:240px;width:540px;height:576px">
+          <svg width="540" height="576" viewBox="0 0 600 640" style="left:0;top:0">
+            <g id="gearBig" style="transform-origin:300px 250px"><path id="gearPath" fill="none" stroke="url(#gm)" stroke-width="10" stroke-linejoin="round"/></g>
+            <circle cx="300" cy="250" r="44" fill="none" stroke="url(#gm)" stroke-width="10"/>
+            <g id="gearSm" style="transform-origin:448px 120px"><path id="gearPath2" fill="none" stroke="url(#gb)" stroke-width="8" stroke-linejoin="round"/></g>
+            <circle cx="448" cy="120" r="20" fill="none" stroke="url(#gb)" stroke-width="8"/>
+            <!-- task rows -->
+            <g font-family="Inter" font-size="0">
+              <rect x="90" y="440" width="420" height="18" rx="9" fill="#24204a"/>
+              <rect id="bar1" x="90" y="440" width="420" height="18" rx="9" fill="url(#gh)" style="transform-origin:90px 449px"/>
+              <rect x="90" y="490" width="420" height="18" rx="9" fill="#24204a"/>
+              <rect id="bar2" x="90" y="490" width="420" height="18" rx="9" fill="url(#gh)" style="transform-origin:90px 499px"/>
+              <rect x="90" y="540" width="420" height="18" rx="9" fill="#24204a"/>
+              <rect id="bar3" x="90" y="540" width="420" height="18" rx="9" fill="url(#gh)" style="transform-origin:90px 549px"/>
+            </g>
+          </svg>
+          <div id="tag2" style="left:40px;top:36px;font:700 34px/1 Outfit;padding:12px 22px;border-radius:999px;background:var(--grad)">BUILD</div>
+        </div>
+      </div>
+
+      <!-- Scene 3: review -->
+      <div id="s3" class="scene">
+        <div id="v3" class="card" style="left:130px;top:240px;width:540px;height:576px">
+          <svg width="540" height="576" viewBox="0 0 600 640" style="left:0;top:0">
+            <rect id="frame3" x="60" y="110" width="480" height="440" rx="28" fill="none" stroke="#8f88d8" stroke-width="3" stroke-dasharray="14 12" opacity=".6"/>
+            <g id="coins">
+              <g id="c1"><ellipse cx="190" cy="470" rx="70" ry="20" fill="#1b1640" stroke="url(#gb)" stroke-width="6"/></g>
+              <g id="c2"><ellipse cx="190" cy="438" rx="70" ry="20" fill="#1b1640" stroke="url(#gb)" stroke-width="6"/></g>
+              <g id="c3"><ellipse cx="190" cy="406" rx="70" ry="20" fill="#1b1640" stroke="url(#gb)" stroke-width="6"/></g>
+              <g id="c4"><ellipse cx="190" cy="374" rx="70" ry="20" fill="#1b1640" stroke="url(#gm)" stroke-width="6"/></g>
+            </g>
+            <polyline id="chart" points="300,470 360,420 410,438 470,330 510,250" fill="none" stroke="url(#gh)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1 1"/>
+            <circle id="dot" cx="510" cy="250" r="16" fill="#fff"/>
+            <path id="arrow" d="M474 246 L512 248 L506 286" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" opacity="0"/>
+          </svg>
+          <div id="tag3" style="left:40px;top:36px;font:700 34px/1 Outfit;padding:12px 22px;border-radius:999px;background:var(--grad)">REVIEW</div>
+        </div>
+        <div id="h3" class="ttl" style="left:760px;top:200px;font-size:88px;white-space:nowrap"><span class="gt" style="position:static">Review</span> — like a video</div>
+        <div id="l3" style="left:760px;top:330px;width:200px;height:6px;border-radius:6px;background:var(--grad)"></div>
+        <div id="p3a" class="pt" style="left:760px;top:430px"><span class="ic">__I_COIN__</span>Play, pause, scrub and jump to scenes</div>
+        <div id="p3b" class="pt" style="left:760px;top:570px"><span class="ic">__I_UP__</span>Fix a line and rebuild in seconds</div>
+        <div id="p3c" class="pt" style="left:760px;top:710px"><span class="ic">__I_UNLINK__</span>Render 4K frames to MP4 when approved</div>
+      </div>
+
+      <!-- Scene 4: takeaway -->
+      <div id="s4" class="scene">
+        <svg id="wrap4" width="1920" height="1080" style="left:0;top:0"><rect x="150" y="190" width="1620" height="520" rx="48" fill="none" stroke="url(#gh)" stroke-width="3" pathLength="1" stroke-dasharray="1 1" id="wrapRect"/></svg>
+        <div id="k4a" class="card" style="left:230px;top:260px;width:640px;height:380px">
+          <div class="ic" style="left:56px;top:56px">__I_GEAR__</div>
+          <div style="left:170px;top:70px;font:700 44px/1 Outfit;color:#ff8bec">BUILD</div>
+          <div style="left:56px;top:170px;width:540px;font:800 60px/1.05 Outfit;letter-spacing:-.01em" class="gt">Code &amp; Timeline</div>
+          <div class="sub" style="left:56px;top:312px;font-size:34px">on one side</div>
+        </div>
+        <div id="plus4" style="left:910px;top:400px;width:100px;height:100px;border-radius:50%;background:var(--grad);display:grid;place-items:center;font:600 72px/1 Outfit;color:#fff"><span style="position:static;margin-top:-6px">+</span></div>
+        <div id="k4b" class="card" style="left:1050px;top:260px;width:640px;height:380px">
+          <div class="ic" style="left:56px;top:56px">__I_COIN__</div>
+          <div style="left:170px;top:70px;font:700 44px/1 Outfit;color:#8fa6ff">REVIEW</div>
+          <div style="left:56px;top:170px;width:540px;font:800 60px/1.05 Outfit;letter-spacing:-.01em" class="gt">Preview &amp; Render</div>
+          <div class="sub" style="left:56px;top:312px;font-size:34px">on the other</div>
+        </div>
+        <div id="st4" class="sub" style="left:0;right:0;top:780px;text-align:center;font-size:52px;color:#fff;font-weight:500">One source file, from first draft to final export.</div>
+      </div>
+
+      <!-- Scene 5: outro -->
+      <div id="s5" class="scene">
+        <div id="full5" class="ttl gt" style="left:0;right:0;top:330px;text-align:center;font-size:170px">DemoBrand</div>
+        <div id="row5b" style="left:0;right:0;top:640px;display:flex;justify-content:center;gap:30px">
+          <div id="so4" class="pill" >__S_MAIL__hello@example.com</div>
+          <div id="so6" class="pill" >__S_TEL__+000 00 000 0000</div>
+          <div id="so5" class="pill" >__S_WEB__www.example.com</div>
+        </div>
+        <div id="disc5" class="sub" style="left:0;right:0;top:810px;text-align:center;font-size:32px;color:#a9a6c9">Demo content. DemoBrand is a fictional brand.</div>
+      </div>
+
+      <!-- fixed corner logo -->
+      <div id="corner" class="ttl" style="right:64px;top:56px;font-size:44px;font-weight:700;opacity:.92">Demo<span class="gt" style="position:static">Brand</span></div>
+    </div>
+    <button id="big" aria-label="Play"><svg viewBox="0 0 24 24" fill="#fff"><path d="M7 4.5v15l13-7.5z"/></svg></button>
+  </div>
+
+  <div class="bar">
+    <button id="play" aria-label="Play"></button>
+    <button id="restart" aria-label="Restart" title="Restart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
+    <span id="time">0:00 / 0:34</span>
+    <div class="track"><input id="scrub" type="range" min="0" max="34000" step="10" value="0" aria-label="Seek"><div class="marks" id="marks"></div></div>
+    <button id="fs" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  </div>
+  <div class="chips" id="chips"></div>
+</div>
+
+<div class="notes">
+  <p><b>Controls:</b> click the video or press Space to play or pause, R to restart, and the left and right arrow keys to skip 5 seconds. The buttons under the bar jump to each scene.</p>
+</div>
+</main>
+
+<script>
+if (location.search.includes("render")) document.body.classList.add("render");
+{
+const D = 34;
+const scenes = [["Intro",0],["Build",5],["Review",13],["Takeaway",21],["Outro",28]];
+const $ = id => document.getElementById(id);
+
+// ---------- background decoration ----------
+{
+  let g = '';
+  for (let y = 60; y < 1080; y += 60) for (let x = 60; x < 1920; x += 60) g += `<circle cx="${x}" cy="${y}" r="1.6" fill="#6c64b8"/>`;
+  $('grid').innerHTML = g;
+  const sh = [
+    ['circle', 'cx="1640" cy="210" r="70"', 'gb', 'shA'],
+    ['rect', 'x="190" y="820" width="110" height="110" rx="18"', 'gm', 'shB'],
+    ['polygon', 'points="1500,900 1580,1020 1420,1020"', 'g', 'shC'],
+    ['circle', 'cx="260" cy="190" r="34"', 'gm', 'shD'],
+  ];
+  $('shapes').innerHTML = sh.map(([t, a, c, id]) => `<${t} id="${id}" ${a} fill="none" stroke="url(#${c})" stroke-width="3" opacity=".45"/>`).join('');
+}
+// gears
+const gear = (cx, cy, r1, r2, n) => {
+  let d = '';
+  for (let i = 0; i < n * 4; i++) {
+    const a = (i / (n * 4)) * Math.PI * 2 - Math.PI / (n * 4);
+    const r = (i % 4 === 1 || i % 4 === 2) ? r2 : r1;
+    d += (i ? 'L' : 'M') + (cx + r * Math.cos(a)).toFixed(1) + ' ' + (cy + r * Math.sin(a)).toFixed(1);
+  }
+  return d + 'Z';
+};
+$('gearPath').setAttribute('d', gear(300, 250, 118, 150, 10));
+$('gearPath2').setAttribute('d', gear(448, 120, 46, 64, 8));
+
+// ---------- timeline ----------
+// [id, start, dur, from, to, ease]
+const E = {
+  o: t => 1 - (1 - t) ** 3,
+  io: t => t < .5 ? 4 * t ** 3 : 1 - ((-2 * t + 2) ** 3) / 2,
+  back: t => { const c = 1.6; return 1 + (c + 1) * (t - 1) ** 3 + c * (t - 1) ** 2; },
+  lin: t => t,
+};
+const T = [];
+const add = (id, s, d, f, to, e = 'o') => T.push([id, s, d, f, to, e]);
+const sceneIO = (id, a, b) => { add(id, a, .5, {o: 0}, {o: 1}); add(id, b - .6, .6, {o: 1, y: 0}, {o: 0, y: -30}, 'io'); };
+const pop = (id, s, extra = {}) => add(id, s, .7, {o: 0, y: 40, ...extra}, {o: 1, y: 0, x: 0, s: 1});
+
+// background, whole video
+add('orbA', 0, D, {x: 0, y: 0}, {x: 260, y: 140}, 'lin');
+add('orbB', 0, D, {x: 0, y: 0}, {x: -300, y: -160}, 'lin');
+add('grid', 0, 1.2, {o: 0}, {o: .35});
+['shA', 'shB', 'shC', 'shD'].forEach((id, i) => add(id, .3 + i * .2, D, {o: 0, r: 0, y: 0}, {o: .45, r: (i % 2 ? -1 : 1) * 120, y: (i % 2 ? 1 : -1) * 60}, 'lin'));
+add('corner', .2, .8, {o: 0, y: -10}, {o: .92, y: 0});
+
+// scene 1: intro (0-5)
+sceneIO('s1', 0, 5);
+add('ring', .1, 1.5, {o: 0, s: .5, r: -120}, {o: .28, s: 1, r: 0});
+add('ring', 1.6, 3.4, {r: 0}, {r: 45}, 'lin');
+add('t1a', .4, .9, {o: 0, x: -140}, {o: 1, x: 0});
+add('t1c', .6, .9, {o: 0, x: 140}, {o: 1, x: 0});
+add('t1b', 1.0, .7, {o: 0, s: .4}, {o: 1, s: 1}, 'back');
+add('u1', 1.5, .8, {w: 0}, {w: 1}, 'io');
+pop('st1', 1.8);
+
+// scene 2: build (5-13)
+{ const S = 5;
+sceneIO('s2', S, S + 8);
+add('h2', S + .3, .8, {o: 0, x: -60}, {o: 1, x: 0});
+add('l2', S + .7, .7, {w: 0}, {w: 1}, 'io');
+add('v2', S + .5, .9, {o: 0, s: .9, y: 30}, {o: 1, s: 1, y: 0});
+add('tag2', S + 1.1, .6, {o: 0, s: .6}, {o: 1, s: 1}, 'back');
+add('gearBig', S + .5, 7.5, {r: 0}, {r: 160}, 'lin');
+add('gearSm', S + .5, 7.5, {r: 0}, {r: -230}, 'lin');
+pop('p2a', S + 1.5, {x: -40});
+pop('p2b', S + 2.5, {x: -40});
+pop('p2c', S + 3.5, {x: -40});
+add('bar1', S + 1.7, 1.2, {sx: 0}, {sx: 1}, 'io');
+add('bar2', S + 2.7, 1.2, {sx: 0}, {sx: .8}, 'io');
+add('bar3', S + 3.7, 1.2, {sx: 0}, {sx: .92}, 'io');
+add('bar2', S + 5.1, .8, {sx: .8}, {sx: 1}, 'io');
+add('bar3', S + 5.3, .8, {sx: .92}, {sx: 1}, 'io'); }
+
+// scene 3: review (13-21)
+{ const S = 13;
+sceneIO('s3', S, S + 8);
+add('h3', S + .3, .8, {o: 0, x: 60}, {o: 1, x: 0});
+add('l3', S + .7, .7, {w: 0}, {w: 1}, 'io');
+add('v3', S + .5, .9, {o: 0, s: .9, y: 30}, {o: 1, s: 1, y: 0});
+add('tag3', S + 1.1, .6, {o: 0, s: .6}, {o: 1, s: 1}, 'back');
+['c1', 'c2', 'c3', 'c4'].forEach((id, i) => add(id, S + 1.5 + i * .25, .6, {o: 0, y: -60}, {o: 1, y: 0}, 'back'));
+add('chart', S + 2.7, 1.6, {d: 1}, {d: 0}, 'io');
+add('dot', S + 2.7, .3, {o: 0}, {o: 1});
+add('dot', S + 2.7, 1.6, {px: 300, py: 470}, {px: 510, py: 250}, 'io');
+add('arrow', S + 4.2, .4, {o: 0}, {o: 1});
+add('frame3', S + 1.9, 1, {o: 0}, {o: .6});
+pop('p3a', S + 1.5, {x: 40});
+pop('p3b', S + 2.5, {x: 40});
+pop('p3c', S + 3.5, {x: 40}); }
+
+// scene 4: takeaway (21-28)
+{ const S = 21;
+sceneIO('s4', S, S + 7);
+add('k4a', S + .3, .9, {o: 0, x: -120}, {o: 1, x: 0});
+add('k4b', S + .8, .9, {o: 0, x: 120}, {o: 1, x: 0});
+add('plus4', S + 1.5, .7, {o: 0, s: 0, r: -90}, {o: 1, s: 1, r: 0}, 'back');
+add('wrapRect', S + 2.0, 1.4, {d: 1}, {d: 0}, 'io');
+pop('st4', S + 2.6); }
+
+// scene 5: outro (28-34)
+add('s5', 28, .6, {o: 0}, {o: 1});
+add('corner', 28, .5, {o: .92}, {o: 0});
+add('full5', 28.2, 1, {o: 0, s: .85}, {o: 1, s: 1});
+['so4', 'so6', 'so5'].forEach((id, i) => pop(id, 29.0 + i * .2));
+pop('disc5', 29.8);
+
+// group tracks per element
+const G = {};
+for (const tr of T) (G[tr[0]] ||= []).push(tr);
+const els = Object.keys(G).map(id => ({el: $(id), tr: G[id].sort((a, b) => a[1] - b[1]), svg: $(id) instanceof SVGElement}));
+
+const mix = (a, b, p) => a + (b - a) * p;
+function render(t) {
+  for (const {el, tr, svg} of els) {
+    const st = {o: 1, x: 0, y: 0, s: 1, r: 0, ...tr[0][3]};
+    for (const [, s, d, f, to, e] of tr) {
+      if (t < s) break;
+      const p = E[e](Math.min(1, (t - s) / d));
+      for (const k in to) st[k] = mix(k in f ? f[k] : st[k], to[k], p);
+    }
+    el.style.opacity = st.o;
+    if ('w' in st) { el.style.transform = `scaleX(${st.w})`; el.style.transformOrigin = '0 50%'; }
+    else if ('sx' in st) el.style.transform = `scaleX(${st.sx})`;
+    else if (svg && el.style.transformOrigin) el.style.transform = `scale(${st.s}) rotate(${st.r}deg)`;
+    else el.style.transform = `translate(${st.x}px,${st.y}px) scale(${st.s}) rotate(${st.r}deg)`;
+    if ('d' in st) el.style.strokeDashoffset = st.d;
+    if ('px' in st) { el.setAttribute('cx', st.px); el.setAttribute('cy', st.py); }
+    if (el.classList.contains('scene')) el.style.visibility = st.o < .005 ? 'hidden' : 'visible';
+  }
+}
+
+// ---------- player ----------
+let t = 0, playing = false, last = 0;
+const ico = {
+  play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>',
+  pause: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4.5" width="4" height="15" rx="1"/><rect x="14" y="4.5" width="4" height="15" rx="1"/></svg>',
+};
+const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+const chips = $('chips');
+chips.innerHTML = scenes.map(([n, s], i) => `<button data-s="${s}">${i + 1}. ${n}</button>`).join('');
+$('marks').innerHTML = scenes.slice(1).map(([, s]) => `<i style="left:${(s / D * 100).toFixed(2)}%"></i>`).join('');
+
+function ui() {
+  $('play').innerHTML = playing ? ico.pause : ico.play;
+  $('play').setAttribute('aria-label', playing ? 'Pause' : 'Play');
+  $('big').classList.toggle('hide', playing || (t > 0 && t < D));
+  $('time').textContent = `${fmt(t)} / ${fmt(D)}`;
+  const sc = $('scrub'); sc.value = Math.round(t * 1000); sc.style.setProperty('--p', (t / D * 100) + '%');
+  let cur = 0; scenes.forEach(([, s], i) => { if (t >= s) cur = i; });
+  [...chips.children].forEach((b, i) => b.classList.toggle('on', i === cur));
+}
+function seek(v) { t = Math.max(0, Math.min(D, v)); render(t); ui(); }
+function play() { if (t >= D) t = 0; playing = true; last = performance.now(); ui(); requestAnimationFrame(loop); }
+function pause() { playing = false; ui(); }
+function toggle() { playing ? pause() : play(); }
+function loop(now) {
+  if (!playing) return;
+  t += Math.min(.1, (now - last) / 1000); last = now;
+  if (t >= D) { t = D; playing = false; }
+  render(t); ui();
+  if (playing) requestAnimationFrame(loop);
+}
+$('play').onclick = toggle;
+$('big').onclick = e => { e.stopPropagation(); play(); };
+$('frame').onclick = toggle;
+$('restart').onclick = () => { seek(0); play(); };
+$('scrub').oninput = e => seek(e.target.value / 1000);
+chips.onclick = e => { const b = e.target.closest('button'); if (b) { seek(+b.dataset.s); if (!playing) play(); } };
+$('fs').onclick = async () => {
+  try { document.fullscreenElement ? await document.exitFullscreen() : await $('player').requestFullscreen(); } catch (err) {}
+};
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' && e.key !== ' ') return;
+  if (e.key === ' ' || e.key === 'k') { e.preventDefault(); toggle(); }
+  else if (e.key === 'r' || e.key === 'R') { seek(0); play(); }
+  else if (e.key === 'ArrowRight') seek(t + 5);
+  else if (e.key === 'ArrowLeft') seek(t - 5);
+});
+
+// fit stage
+const frame = $('frame'), stage = $('stage');
+const fit = () => { stage.style.transform = `scale(${frame.clientWidth / 1920})`; };
+const ro = new ResizeObserver(fit); ro.observe(frame); fit();
+
+// poster frame: show the title, ready to play
+window.__tl = {D, seek, play, pause, get t() { return t; }, get playing() { return playing; }};
+seek(2.9);
+t = 0; ui(); $('time').textContent = `0:00 / ${fmt(D)}`;
+}
+</script>
+</body>
+</html>
