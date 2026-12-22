@@ -3,8 +3,8 @@
 A small, dependency-free way to make short animated explainer videos in a
 browser, review them like a video, and render them to MP4.
 
-`demo/index.html` is a working demo with invented content and a fictional
-brand name. Open it in any browser.
+`video/build.py` builds a working demo with invented content and a fictional
+brand name into `video/preview.html`. Open it in any browser.
 
 ![Demo player](screenshots/demo-player.jpg)
 
@@ -42,10 +42,10 @@ frame), seeks to each frame at 30 fps, screenshots it and pipes the PNGs into
 ffmpeg. `--scale 2` gives 3840x2160.
 
 ```bash
-python3 video/build.py                 # writes demo/index.html
+python3 video/build.py                 # writes video/preview.html
 npm i puppeteer-core
-CHROME=/path/to/chrome node video/render.mjs demo/index.html            # 1080p
-CHROME=/path/to/chrome node video/render.mjs demo/index.html --scale 2  # 4K
+CHROME=/path/to/chrome node video/render.mjs video/preview.html            # 1080p
+CHROME=/path/to/chrome node video/render.mjs video/preview.html --scale 2  # 4K
 ```
 
 ## Checks used on every video
