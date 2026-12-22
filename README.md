@@ -128,7 +128,6 @@ website/
   editor-only-preview.css  the pattern for previewing CSS in the editor only
 demo/
   index.html      the built demo player with dummy content
-  demo-1080p.mp4  the same demo rendered with render.mjs
 docs/
   video-engine.md          how the player and the renderer work
   website.md               design pass, draft pages, form labels, offer preview
