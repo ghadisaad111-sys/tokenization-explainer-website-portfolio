@@ -3,7 +3,7 @@
 Replaces the __I_*__ / __S_*__ placeholders with inline SVG icons, then
 writes one HTML file that runs in any browser with no server.
 
-    python3 build.py               -> ../demo/index.html
+    python3 build.py               -> preview.html (next to this script)
     python3 build.py OUT.html      -> OUT.html
 """
 import os, sys
@@ -31,6 +31,6 @@ for k, v in icons.items():
     s = s.replace(k, v)
 left = [p for p in s.split('__')[1::2] if p.isupper()]
 assert not left, f'placeholders left: {left[:3]}'
-out = sys.argv[1] if len(sys.argv) > 1 else H + '../demo/index.html'
+out = sys.argv[1] if len(sys.argv) > 1 else H + 'preview.html'
 open(out, 'w').write(s)
 print(out, len(s), 'bytes')
