@@ -1,0 +1,29 @@
+/* Previewing a CSS change inside the Squarespace editor only.
+ *
+ * Squarespace has no draft mode for Custom CSS: Save makes it live. While the
+ * site editor is open, Squarespace adds the class "sqs-edit-mode" to <body>,
+ * so scoping every rule to that class shows the change to people reviewing
+ * the site in the editor and to no public visitor.
+ *
+ * To publish after approval: replace this block with the same rules without
+ * the "body.sqs-edit-mode" prefix. To remove: delete the block and Save.
+ */
+
+/* ===== START EDITOR-ONLY PREVIEW ===== */
+body.sqs-edit-mode {
+  --dp-font: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+}
+body.sqs-edit-mode,
+body.sqs-edit-mode *:not(svg):not(path):not(i):not([class*="icon"]) {
+  font-family: var(--dp-font) !important;
+}
+body.sqs-edit-mode h1,
+body.sqs-edit-mode .h1 { font-weight: 800 !important; font-size: 3.25rem !important; line-height: 1.1 !important; }
+body.sqs-edit-mode h2,
+body.sqs-edit-mode .h2 { font-weight: 700 !important; font-size: 2.5rem !important; line-height: 1.15 !important; }
+/* ...every other rule from design-pass.css, each with the same prefix... */
+/* ===== END EDITOR-ONLY PREVIEW ===== */
+
+/* How it was checked: the public pages, fetched while signed out, still used
+   the old fonts; adding the class sqs-edit-mode to <body> by hand switched the
+   page to the new design. */

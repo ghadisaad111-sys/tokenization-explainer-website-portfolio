@@ -1,0 +1,136 @@
+/* ==========================================================================
+   Site-wide typography, spacing, colour and mobile pass for a Squarespace 7.1 site
+   (portfolio copy with the brand colours; page names removed).
+   Where it goes: Website Tools > Custom CSS. The @import line must be the very first
+   line of the box; the rest goes at the END, after the CSS that is already there.
+   Roll back: delete the @import line and everything between START and END.
+   ========================================================================== */
+/* ===== START DESIGN PASS ===== */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+:root {
+  --dp-font: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+  --dp-ink: #0E0B2B;        /* headings on light   19.1:1 */
+  --dp-body: #3A3850;       /* body text on light  11.3:1 */
+  --dp-muted: #5B5873;      /* captions on light    6.8:1 */
+  --dp-accent: #D836DD;     /* brand magenta, large text only (3.8:1) */
+  --dp-accent-ink: #A61FB0; /* small accent text, buttons (6.1:1 with white) */
+  --dp-violet: #6A45B0;     /* existing secondary (6.8:1) */
+  --dp-line: #E6E2F2;       /* borders and dividers */
+  --dp-surface: #F6F4FC;    /* soft card surface */
+}
+
+/* ---------- 1. One font everywhere (blocks, code blocks, forms, footer) ---------- */
+html body,
+html body *:not(svg):not(path):not(i):not([class*="icon"]):not(.sqs-use--icon),
+#siteWrapper *:not(svg):not(path):not(i):not([class*="icon"]):not(.sqs-use--icon) {
+  font-family: var(--dp-font) !important;
+}
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: "cv11", "ss01";
+}
+
+/* ---------- 2. Type scale and hierarchy ---------- */
+h1, .h1 { font-weight: 800 !important; font-size: 3.25rem !important; line-height: 1.1 !important; letter-spacing: -0.02em !important; }
+h2, .h2 { font-weight: 700 !important; font-size: 2.5rem !important; line-height: 1.15 !important; letter-spacing: -0.015em !important; }
+h3, .h3 { font-weight: 700 !important; font-size: 1.75rem !important; line-height: 1.25 !important; letter-spacing: -0.01em !important; }
+h4, .h4 { font-weight: 700 !important; font-size: 1.3125rem !important; line-height: 1.3 !important; letter-spacing: 0 !important; }
+h1 strong, h2 strong, h3 strong, h4 strong { font-weight: inherit !important; }
+
+p, li, .sqs-html-content p, .sqs-block-html p {
+  font-weight: 400;
+  font-size: 1.0625rem;
+  line-height: 1.7 !important;
+  letter-spacing: 0 !important;
+}
+p strong, li strong { font-weight: 700 !important; }
+.sqsrte-small, .sqsrte-small * { font-size: 0.9375rem !important; line-height: 1.6 !important; }
+.sqsrte-large, .sqsrte-large * { font-size: 1.1875rem !important; line-height: 1.6 !important; }
+
+/* ---------- 3. Spacing rhythm (sections below the hero; hero layout untouched) ---------- */
+#page .page-section:not(:first-child) .sqs-html-content h1,
+#page .page-section:not(:first-child) .sqs-html-content h2,
+#page .page-section:not(:first-child) .sqs-html-content h3,
+#page .page-section:not(:first-child) .sqs-html-content h4 { margin-top: 0 !important; margin-bottom: 0.5em !important; }
+#page .page-section:not(:first-child) .sqs-html-content p { margin-top: 0 !important; margin-bottom: 1em !important; }
+#page .page-section:not(:first-child) .sqs-html-content p:last-child { margin-bottom: 0 !important; }
+#page .page-section:not(:first-child) .sqs-html-content ul,
+#page .page-section:not(:first-child) .sqs-html-content ol { margin: 0 0 1em !important; padding-left: 1.25em; }
+#page .page-section:not(:first-child) .sqs-html-content li { margin-bottom: 0.5em; }
+#page .page-section:not(:first-child) .sqs-html-content li p { margin-bottom: 0 !important; }
+/* section breathing room below the hero, without touching the hero layout */
+#page .page-section:not(:first-child) .content-wrapper {
+  padding-top: 96px !important;
+  padding-bottom: 96px !important;
+}
+
+/* ---------- 4. Navigation, buttons, links ---------- */
+.header-nav-item a, .header-menu-nav-item a, .header-nav-folder-title, .header-nav-folder-item a {
+  font-weight: 500 !important; letter-spacing: 0.06em !important; font-size: 0.9375rem !important;
+}
+.sqs-button-element--primary, .sqs-block-button-element, .btn, .header-actions .btn,
+a.sqs-block-button-element, button[type="submit"], input[type="submit"] {
+  font-weight: 600 !important; letter-spacing: 0.08em !important; font-size: 0.9375rem !important;
+  line-height: 1.2 !important;
+}
+.sqs-button-element--primary, .form-wrapper button[type="submit"] {
+  background-color: var(--dp-accent-ink) !important; color: #fff !important; border-color: var(--dp-accent-ink) !important;
+}
+.sqs-button-element--primary:hover, .form-wrapper button[type="submit"]:hover { filter: brightness(1.08); }
+.sqs-html-content a:not(.sqs-block-button-element) { text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+
+/* ---------- 5. Color clean-up (low-contrast colors set in the text editor) ---------- */
+/* small magenta text in paragraphs (emails, labels) -> darker brand magenta (6.1:1) */
+p .sqsrte-text-color--custom[style*="#D836DD"],
+p .sqsrte-text-color--custom[style*="#d836dd"] { color: var(--dp-accent-ink) !important; }
+/* hero copy set in light grey reads dim on the purple hero image: lift it */
+#page .page-section:first-child .sqsrte-text-color--custom[style*="#B6B6B6"],
+#page .page-section:first-child .sqsrte-text-color--custom[style*="#b6b6b6"],
+#page .page-section:first-child .sqsrte-text-color--custom[style*="#B7B7B7"],
+#page .page-section:first-child .sqsrte-text-color--custom[style*="#b7b7b7"] { color: #E6E1F5 !important; }
+/* benefit cards: light pink text on white (2.4:1) -> darker brand magenta (6.1:1) */
+.benefit-card p[style*="234, 138, 237"] { color: var(--dp-accent-ink) !important; }
+hr, .sqs-block-horizontalrule hr { background-color: var(--dp-line) !important; border-color: var(--dp-line) !important; }
+
+/* ---------- 6. Forms and modals ---------- */
+.form-wrapper input, .form-wrapper textarea, .form-wrapper select,
+.sqs-modal-lightbox input, .sqs-modal-lightbox textarea {
+  font-size: 1rem !important; line-height: 1.5 !important; /* 16px stops iOS zoom */
+}
+.form-wrapper label, .form-wrapper .title, .form-wrapper legend { font-weight: 500 !important; letter-spacing: 0 !important; }
+
+/* ---------- 7. Footer ---------- */
+footer.sections p, footer.sections li, #footer-sections p { font-size: 0.9375rem; line-height: 1.6 !important; }
+
+/* ---------- 8a. Tablet (768px to 1024px) ---------- */
+@media (min-width: 768px) and (max-width: 1024px) {
+  h1, .h1 { font-size: 2.75rem !important; }
+  h2, .h2 { font-size: 2.125rem !important; }
+  h3, .h3 { font-size: 1.5rem !important; }
+  #page .page-section:not(:first-child) .content-wrapper { padding-top: 72px !important; padding-bottom: 72px !important; }
+}
+
+/* ---------- 8. Mobile (up to 767px) ---------- */
+@media (max-width: 767px) {
+  html, body { overflow-x: hidden; }
+  h1, .h1 { font-size: 2.25rem !important; }
+  h2, .h2 { font-size: 1.75rem !important; }
+  h3, .h3 { font-size: 1.3125rem !important; }
+  h1, h2, h3 { overflow-wrap: break-word; }
+  p, li { font-size: 1rem; line-height: 1.65 !important; }
+  #page .page-section:not(:first-child) .content-wrapper { padding-top: 48px !important; padding-bottom: 48px !important; }
+  /* benefit cards on three service pages were 11px wider than the phone screen */
+  .benefits-section { width: calc(100vw - 40px) !important; max-width: calc(100vw - 40px) !important; padding-left: 0 !important; padding-right: 0 !important; margin-left: 20px !important; margin-right: 20px !important; box-sizing: border-box !important; }
+  .benefits-grid { grid-template-columns: 1fr !important; gap: 16px !important; padding-left: 0 !important; padding-right: 0 !important; }
+  .benefit-card { width: auto !important; max-width: 100% !important; min-width: 0 !important; box-sizing: border-box !important; padding: 24px 20px !important; }
+  .sqs-block-button-element { display: block !important; width: 100% !important; max-width: 360px; margin-left: auto; margin-right: auto; padding-top: 16px !important; padding-bottom: 16px !important; }
+  .header-menu-nav-item a { font-size: 1.25rem !important; letter-spacing: 0.02em !important; }
+  /* one service page: a benefit row ran about 800px past the screen edge */
+  .row-benefits, .row-benefit-item { flex-wrap: wrap !important; white-space: normal !important; min-width: 0 !important; max-width: 100% !important; }
+  .row-benefit-item .row-benefit-item { flex-basis: 100% !important; }
+  img, video, iframe { max-width: 100%; }
+}
+/* ===== END DESIGN PASS ===== */
