@@ -138,7 +138,10 @@ docs/
 
 ## Running the Demo
 
-Open `demo/index.html` in a browser (or serve the folder with any static
+Live demo (GitHub Pages, dummy content only):
+https://ghadisaad111-sys.github.io/tokenization-explainer-website-portfolio/demo/
+
+Or open `demo/index.html` in a browser (or serve the folder with any static
 server, for example `python3 -m http.server` inside `demo/`).
 
 - The demo is a 34-second video, "Brief to Video", with a fictional brand
